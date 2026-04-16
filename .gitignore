@@ -1,0 +1,10 @@
+node_modules
+.env
+/src/generated/prisma
+*.db
+*.db-journal
+dist/
+npm-debug.log*
+yarn-error.log*
+.DS_Store
+Thumbs.db

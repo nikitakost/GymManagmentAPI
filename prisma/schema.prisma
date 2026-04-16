@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  name         String
+  role         String         @default("MEMBER") // ADMIN, TRAINER, MEMBER
+  createdAt    DateTime       @default(now())
+
+  memberships  Membership[]
+  bookings     Booking[]
+  physicalLogs PhysicalLog[]
+  classesTaught WorkoutClass[] @relation("TrainerClasses")
+}
+
+model Membership {
+  id        String   @id @default(uuid())
+  userId    String
+  startDate DateTime @default(now())
+  endDate   DateTime
+  isActive  Boolean  @default(true)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model WorkoutClass {
+  id          String    @id @default(uuid())
+  title       String    
+  description String?
+  trainerId   String
+  startTime   DateTime
+  capacity    Int       @default(10) 
+
+  trainer     User      @relation("TrainerClasses", fields: [trainerId], references: [id])
+  bookings    Booking[]
+}
+
+model Booking {
+  id        String   @id @default(uuid())
+  userId    String
+  classId   String
+  createdAt DateTime @default(now())
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workoutClass WorkoutClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, classId]) 
+}
+
+model PhysicalLog {
+  id        String   @id @default(uuid())
+  userId    String
+  weight    Float    
+  height    Float    
+  date      DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
